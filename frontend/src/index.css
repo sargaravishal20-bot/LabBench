@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-muted: #ecece6;
+  --border: #d8d8d0;
+  --fg: #141619;
+  --muted: #5a6069;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --dot: rgba(20, 22, 25, 0.12);
+}
+
+.dark {
+  --bg: #0b0d10;
+  --surface: #12151a;
+  --surface-muted: #191d24;
+  --border: #262b35;
+  --fg: #f0f2f5;
+  --muted: #949ba6;
+  --accent: #14b8a6;
+  --accent-fg: #071311;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --dot: rgba(255, 255, 255, 0.08);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes ledBeacon {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.28);
+  }
+}
+
+.led-pulse {
+  animation: ledBeacon 2s ease-in-out infinite;
+}
+
+@keyframes scanBeam {
+  0% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(96px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+}
+
+.qr-scan-beam {
+  animation: scanBeam 2.4s ease-in-out infinite;
+}
