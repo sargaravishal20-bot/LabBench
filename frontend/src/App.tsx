@@ -20,13 +20,12 @@ export default function App() {
   const [reportPresetCode, setReportPresetCode] = useState<string | undefined>(undefined);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [user, setUser] = useState<User | null>(() => getStoredAuth().user);
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
   }, [isDark]);
 
-  // Support deep link from QR sticker: /?report=LAB2-PC06
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("report");
@@ -118,9 +117,9 @@ export default function App() {
     try {
       await api.upvoteIssue(issueId, actor);
       await refreshAll();
-      toast.success("Added +1 confirmation to existing ticket");
+      toast.success("Added +1 confirmation to existing issue");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to upvote");
+      toast.error(err instanceof Error ? err.message : "Failed to confirm");
     }
   }
 
@@ -139,7 +138,7 @@ export default function App() {
     try {
       await api.updateIssueStatus(issueId, payload);
       await refreshAll();
-      toast.success(`Updated ticket status to ${payload.status.replace("_", " ")}`);
+      toast.success(`Status updated`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Status update failed");
       throw err;
@@ -181,15 +180,6 @@ export default function App() {
         onToggleTheme={() => setIsDark((d) => !d)}
         onOpenAuth={() => setAuthModalOpen(true)}
         onLogout={handleLogout}
-        onOpenReport={() => {
-          setReportPresetCode(undefined);
-          setReportModalOpen(true);
-        }}
-        onSimulateQr={() => {
-          const sample = boardQuery.data?.computers.find((c) => c.status !== "working")?.asset_code ?? boardQuery.data?.computers[0]?.asset_code;
-          setReportPresetCode(sample);
-          setReportModalOpen(true);
-        }}
       />
 
       {activeTab === "floor" && (
@@ -203,6 +193,10 @@ export default function App() {
           board={boardQuery.data}
           isLoading={boardQuery.isLoading || labsQuery.isLoading}
           onSelectPc={(pc) => setSelectedPcCode(pc.asset_code)}
+          onOpenReport={() => {
+            setReportPresetCode(undefined);
+            setReportModalOpen(true);
+          }}
         />
       )}
 

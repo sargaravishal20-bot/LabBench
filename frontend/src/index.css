@@ -3,33 +3,45 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f4f4f1;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-muted: #ecece6;
-  --border: #d8d8d0;
-  --fg: #141619;
-  --muted: #5a6069;
-  --accent: #0f766e;
+  --surface-muted: #f1f3f5;
+  --border: #e2e5ea;
+  --fg: #111827;
+  --muted: #5b6472;
+  --accent: #0d9488;
   --accent-fg: #ffffff;
   --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.08);
+  --ok-border: rgba(22, 163, 74, 0.32);
   --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.09);
+  --warn-border: rgba(217, 119, 6, 0.36);
   --danger: #dc2626;
-  --dot: rgba(20, 22, 25, 0.12);
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --danger-border: rgba(220, 38, 38, 0.34);
+  --dot: rgba(17, 24, 39, 0.06);
 }
 
 .dark {
-  --bg: #0b0d10;
-  --surface: #12151a;
-  --surface-muted: #191d24;
-  --border: #262b35;
-  --fg: #f0f2f5;
-  --muted: #949ba6;
+  --bg: #0c0f14;
+  --surface: #141820;
+  --surface-muted: #1b202b;
+  --border: #2a3140;
+  --fg: #f3f4f6;
+  --muted: #9ca3af;
   --accent: #14b8a6;
-  --accent-fg: #071311;
+  --accent-fg: #042f2e;
   --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.1);
+  --ok-border: rgba(34, 197, 94, 0.34);
   --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.11);
+  --warn-border: rgba(245, 158, 11, 0.38);
   --danger: #ef4444;
-  --dot: rgba(255, 255, 255, 0.08);
+  --danger-soft: rgba(239, 68, 68, 0.11);
+  --danger-border: rgba(239, 68, 68, 0.36);
+  --dot: rgba(255, 255, 255, 0.05);
 }
 
 body {
@@ -37,7 +49,7 @@ body {
   color: var(--fg);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-size: 20px 20px;
 }
 
 @keyframes ledBeacon {
@@ -46,8 +58,8 @@ body {
     transform: scale(1);
   }
   50% {
-    opacity: 0.4;
-    transform: scale(1.28);
+    opacity: 0.45;
+    transform: scale(1.25);
   }
 }
 
@@ -61,8 +73,8 @@ body {
     opacity: 0.25;
   }
   50% {
-    transform: translateY(96px);
-    opacity: 0.95;
+    transform: translateY(84px);
+    opacity: 0.9;
   }
   100% {
     transform: translateY(0);

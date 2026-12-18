@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, Keyboard, MonitorOff, Wifi, Wrench, X } from "lucide-react";
 import type { ComputerBoard, IssueCategory } from "../types";
 
 interface ReportFaultModalProps {
@@ -19,11 +19,11 @@ interface ReportFaultModalProps {
   onUpvoteExisting: (issueId: number, actor: string) => Promise<void>;
 }
 
-const categories: IssueCategory[] = [
-  "Hardware / Power",
-  "Network / LAN",
-  "OS / Software",
-  "Keyboard / Mouse",
+const categories: Array<{ id: IssueCategory; label: string; icon: typeof Wrench }> = [
+  { id: "Hardware / Power", label: "Power / Hardware", icon: Wrench },
+  { id: "Network / LAN", label: "No Internet / LAN", icon: Wifi },
+  { id: "OS / Software", label: "Software / Boot", icon: MonitorOff },
+  { id: "Keyboard / Mouse", label: "Keyboard / Mouse", icon: Keyboard },
 ];
 
 export function ReportFaultModal({
@@ -38,7 +38,7 @@ export function ReportFaultModal({
   const [category, setCategory] = useState<IssueCategory>("Hardware / Power");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [reportedBy, setReportedBy] = useState("23CSE047 — Aarav");
+  const [reportedBy, setReportedBy] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -52,14 +52,14 @@ export function ReportFaultModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!assetCode || !title.trim() || !description.trim() || !reportedBy.trim()) return;
+    if (!assetCode || !title.trim() || !reportedBy.trim()) return;
     setSubmitting(true);
     try {
       await onSubmit({
         asset_code: assetCode,
         category,
         title: title.trim(),
-        description: description.trim(),
+        description: description.trim() || title.trim(),
         reported_by: reportedBy.trim(),
         confirm_duplicate: Boolean(existingOpen),
       });
@@ -78,56 +78,56 @@ export function ReportFaultModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold">Report Lab Fault</h2>
+                <h2 className="text-lg font-bold">Report a Broken PC</h2>
                 <p className="text-xs text-[var(--muted)]">
-                  2-tap student entry via QR sticker — no password required
+                  Takes 10 seconds — no signup needed
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"
+                className="p-1.5 rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block text-[var(--muted)] mb-1">PC Asset Code</label>
+                <label className="block font-semibold mb-1.5">1. Which PC?</label>
                 <select
                   value={assetCode}
                   onChange={(e) => setAssetCode(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 font-mono"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5 font-mono text-sm"
                 >
                   {computers.map((pc) => (
                     <option key={pc.id} value={pc.asset_code}>
-                      {pc.asset_code} ({pc.status.replace("_", " ")})
+                      {pc.asset_code} — {pc.status === "working" ? "Working" : pc.status === "at_vendor" ? "Sent Outside" : "Under Repair"}
                     </option>
                   ))}
                 </select>
               </div>
 
               {existingOpen && (
-                <div className="rounded-lg border border-[var(--warn)]/40 bg-[var(--warn)]/10 p-3 space-y-2">
-                  <div className="font-semibold flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 text-[var(--warn)]" />
-                    Existing open ticket on {assetCode}
+                <div className="rounded-xl border border-[var(--warn-border)] bg-[var(--warn-soft)] p-3.5 space-y-2 text-xs">
+                  <div className="font-bold flex items-center gap-1.5 text-sm">
+                    <AlertCircle className="w-4 h-4 text-[var(--warn)]" />
+                    Already reported on {assetCode}
                   </div>
                   <p className="text-[var(--muted)]">
-                    &ldquo;{existingOpen.title}&rdquo; ({existingOpen.affected_count} students affected). Save time by
-                    confirming this ticket instead of creating a duplicate:
+                    &ldquo;{existingOpen.title}&rdquo; ({existingOpen.affected_count} students reported). Just tap
+                    confirm below instead of making a duplicate ticket:
                   </p>
                   <button
                     type="button"
@@ -141,30 +141,32 @@ export function ReportFaultModal({
                         setSubmitting(false);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-md bg-[var(--warn)] text-black font-semibold"
+                    className="w-full py-2 rounded-xl bg-[var(--warn)] text-white font-semibold"
                   >
-                    +1 Affecting me too (Skip duplicate)
+                    +1 I have this same issue
                   </button>
                 </div>
               )}
 
               <div>
-                <label className="block text-[var(--muted)] mb-1">Problem Type</label>
+                <label className="block font-semibold mb-1.5">2. What&apos;s the problem?</label>
                 <div className="grid grid-cols-2 gap-2">
                   {categories.map((cat) => {
-                    const active = category === cat;
+                    const Icon = cat.icon;
+                    const active = category === cat.id;
                     return (
                       <button
-                        key={cat}
+                        key={cat.id}
                         type="button"
-                        onClick={() => setCategory(cat)}
-                        className={`px-2.5 py-2 rounded-lg border text-left transition-colors ${
+                        onClick={() => setCategory(cat.id)}
+                        className={`px-3 py-2.5 rounded-xl border text-left text-xs font-semibold flex items-center gap-2 transition-colors ${
                           active
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 font-semibold"
+                            ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
                             : "border-[var(--border)] bg-[var(--surface-muted)]"
                         }`}
                       >
-                        {cat}
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>{cat.label}</span>
                       </button>
                     );
                   })}
@@ -172,36 +174,37 @@ export function ReportFaultModal({
               </div>
 
               <div>
-                <label className="block text-[var(--muted)] mb-1">Roll No. / Name</label>
+                <label className="block font-semibold mb-1.5">3. Your Name / Roll No.</label>
                 <input
                   required
                   value={reportedBy}
                   onChange={(e) => setReportedBy(e.target.value)}
-                  placeholder="e.g., 23CSE047 — Aarav"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2"
+                  placeholder="e.g. 23CSE047 — Aarav"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-[var(--muted)] mb-1">Short Summary</label>
+                <label className="block font-semibold mb-1.5">4. Short problem title</label>
                 <input
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Monitor says No Signal after power on"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2"
+                  placeholder="e.g. Monitor shows No Signal"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-[var(--muted)] mb-1">Details</label>
+                <label className="block font-semibold mb-1.5">
+                  Extra details <span className="font-normal text-[var(--muted)]">(optional)</span>
+                </label>
                 <textarea
-                  required
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe what happens when you boot or plug in"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2"
+                  placeholder="Anything helpful for the lab assistant"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm"
                 />
               </div>
 
@@ -209,16 +212,16 @@ export function ReportFaultModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3 py-2 rounded-lg border border-[var(--border)] font-medium"
+                  className="px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold hover:opacity-90"
+                  className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-semibold hover:opacity-90"
                 >
-                  {existingOpen ? "Log Separate Issue" : "Submit Ticket"}
+                  {existingOpen ? "Submit Separate Issue" : "Submit Report"}
                 </button>
               </div>
             </form>
